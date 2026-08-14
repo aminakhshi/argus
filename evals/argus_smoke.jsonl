@@ -1,0 +1,4 @@
+{"id":"architecture-hybrid","question":"How does Argus combine dense and lexical retrieval?","expected_sources":["ARGUS_RAG_ARCHITECTURE.md"],"expected_terms":["dense","lexical","fusion"]}
+{"id":"architecture-agent","question":"What stages does the bounded agent execute?","expected_sources":["ARGUS_RAG_ARCHITECTURE.md"],"expected_terms":["retrieve","grade","synthesize"]}
+{"id":"security-injection","question":"How does Argus handle prompt injection in retrieved documents?","expected_sources":["THREAT_MODEL.md"],"expected_terms":["quarantine","untrusted"]}
+{"id":"evaluation-mrr","question":"Which metrics separate retrieval from answer quality?","expected_sources":["RAG_EVALUATION.md"],"expected_terms":["retrieval","ranking","term recall"]}

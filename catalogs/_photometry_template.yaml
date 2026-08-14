@@ -1,0 +1,184 @@
+# =============================================================================
+# PHOTOMETRY EXPERIMENT CATALOG — TEMPLATE
+# =============================================================================
+#
+# Quick Start (see docs/guides/HOW_TO_ADD_A_PHOTOMETRY_EXPERIMENT.md for the full walkthrough):
+#   1. Inspect your raw data:  python scripts/inspect_dataset.py data/raw/<your_experiment_id>
+#   2. Copy this file:  cp _photometry_template.yaml <your_experiment_id>.yaml
+#   3. Fill in the fields below (replace every <PLACEHOLDER>) using the inspector's report
+#   4. Place raw under  data/raw/<your_experiment_id>/<session_folder>/
+#   5. Build the dataset:  python scripts/build_dataset.py   (ARGUS reads the .doric directly)
+#
+# This file extends the behavioral catalog template with photometry-specific
+# sections: channels, sync parameters, preprocessing, and analysis defaults.
+#
+# The system reads this file to understand the MEANING of the data.
+# Low-level details (HDF5 structure, signal formats, alignment protocol)
+# live in context/photometry/DATA_DICTIONARY.md — not here.
+#
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# ABOUT THIS EXPERIMENT
+# -----------------------------------------------------------------------------
+id: <experiment_id>                     # short, lowercase, underscored (e.g., photometry_reward_pilot)
+name: "<Experiment Name (Year)>"        # human-readable
+year: <YYYY>
+pi: "<Principal Investigator>"
+description: >
+  <One paragraph: what signals are recorded, what brain regions, what task,
+  what is the hypothesis. This helps the AI understand the context.>
+research_question: >
+  <The main question this experiment aims to answer.>
+
+# Tags for cross-experiment queries
+intervention_type: photometry           # or: pharmacological+photometry, optogenetic+photometry
+brain_region: <region>                  # VS | DS | OFC | HPC | etc.
+species: rat
+sex: <sex>                              # male | female | mixed
+task: matching_pennies
+
+# -----------------------------------------------------------------------------
+# ANIMALS AND GROUPS
+# -----------------------------------------------------------------------------
+groups:
+  all:
+    description: "All animals"
+    animals: [<ANIMAL_ID_1>, <ANIMAL_ID_2>, <ANIMAL_ID_3>]
+
+  # ---- Between-subject groups (uncomment if needed) ----
+  # treatment:
+  #   description: "Treatment group"
+  #   animals: [<ANIMAL_ID_1>, <ANIMAL_ID_2>]
+  # control:
+  #   description: "Control group"
+  #   animals: [<ANIMAL_ID_3>]
+
+# -----------------------------------------------------------------------------
+# CONDITIONS
+# -----------------------------------------------------------------------------
+conditions:
+  what_varies: >
+    <Describe what changes between conditions>
+  values:
+    baseline:
+      description: "<Baseline condition description>"
+      # dates:            # uncomment if date-based condition assignment
+      #   - "YYYY-MM-DD"
+    treatment:
+      description: "<Treatment condition description>"
+      # dates:
+      #   - "YYYY-MM-DD"
+
+# -----------------------------------------------------------------------------
+# PHOTOMETRY SETUP
+#
+# This section is REQUIRED for photometry experiments.
+# Describes the recording hardware, channels, and synchronization.
+# -----------------------------------------------------------------------------
+photometry:
+  system: doric_nc500                   # doric_nc500 | doric_v3 | tdt | custom
+
+  # Each channel records one signal from one brain region.
+  # Name them descriptively: green, red_VS, red_DS, control, etc.
+  channels:
+    green:
+      indicator: <INDICATOR>            # GCaMP8m | GCaMP7f | GCaMP6f | dLight1.3b | rDA3m | etc.
+      measures: <SIGNAL_TYPE>           # calcium | dopamine | acetylcholine | serotonin | etc.
+      region: <BRAIN_REGION>            # VS | DS | OFC | HPC | etc.
+    # red:
+    #   indicator: <INDICATOR>
+    #   measures: <SIGNAL_TYPE>
+    #   region: <BRAIN_REGION>
+    control:
+      type: isosbestic
+      wavelength_nm: 425                # typically 405 or 425 nm
+
+  # How photometry and behavioral clocks are synchronized.
+  sync:
+    digital_channel: DIO02              # digital channel in the .doric file with TTL pulses
+    behavioral_event: tone_on_ts        # column in behavioral CSV that matches the TTL bursts
+    gap_threshold_s: null               # null = auto-detect; set manually if detection fails
+
+# -----------------------------------------------------------------------------
+# WHERE THE DATA LIVES
+#
+# ARGUS reads the raw .doric directly — there is no separate extraction step.
+# Place each session under:
+#   data/raw/<experiment_id>/<RatID_YYYY_MM_DD_HH_MM_SS_..._Cond>/
+# with the .doric + behavioral CSV inside, then run:
+#   python scripts/build_dataset.py
+# `ingest_photometry` builds the canonical session store from the .doric, and
+# session discovery reads these raw folders. Preprocessing is applied on demand
+# by the analysis layer using `analysis.preprocessing` below.
+# -----------------------------------------------------------------------------
+data:
+  source_path: "data/raw/<experiment_id>"   # raw .doric + behavioral CSVs, one folder per session
+  # sessions_path: "data/photometry_sessions"   # legacy extract dir — optional fallback, NOT needed for new experiments
+
+# -----------------------------------------------------------------------------
+# ANALYSIS PARAMETERS
+# -----------------------------------------------------------------------------
+analysis:
+  # Preprocessing pipeline
+  preprocessing:
+    method: isosbestic_dff              # isosbestic_dff | moving_avg_zscore | detrend_isosbestic_dff | identity
+    lowpass_cutoff_hz: 2.0              # lowpass filter before isosbestic correction
+    isosbestic_method: irls             # irls (recommended) | ols
+    normalization: dff                  # dff | zscore | minmax
+
+  # Default analysis parameters (read by code — never hardcode these)
+  default_channel: green                # which channel to analyze by default
+  default_event: tone_on_s             # which event to align to by default
+  peth_window: [-5, 10]                # [pre_s, post_s] around event
+  baseline_window: [-5, -1]            # baseline period for normalization
+  waterfall_sort: trial_order           # trial_order | peak_amplitude | peak_latency
+
+  # Behavioral analysis defaults — REQUIRED. Photometry sessions ship behavioral
+  # CSVs too, and /analyze runs the behavioral suite (WSLS, response entropy, ITI
+  # regression, trial-binned metrics) ALWAYS — not only the photometry path.
+  # Without these keys, get_analysis_defaults returns no behavioral params and the
+  # behavioral figures KeyError. Lab-standard starting values (same as
+  # catalogs/clonidine_pilot.yaml); tune per experiment. Read by code — never
+  # hardcode in a notebook cell.
+  min_trials_per_session: 80
+  max_trial_in_session: 180
+  max_session_time_min: 45
+  wsls_variant: NoMultWellResp        # all | NoMultWellResp | BasedOnOutOfTrialResp
+  entropy_window: 4
+  trial_bin_size: 20
+  time_bin_seconds: 300
+  iti:
+    lose_switch:
+      bin_start_ms: 1
+      bin_step_ms: 700
+      bin_end_ms: 50000
+      poly_order: 1                   # linear fit
+      min_trials_per_bin: 60
+      regression_max_time_ms: 11000
+    win_stay:
+      bin_start_ms: 1
+      bin_step_ms: 1800
+      bin_end_ms: 50000
+      poly_order: 2                   # quadratic fit
+      min_trials_per_bin: 30          # lower than lose-switch (fewer win trials)
+      regression_max_time_ms: 11000
+
+# -----------------------------------------------------------------------------
+# EXCLUSIONS
+# -----------------------------------------------------------------------------
+exclusions:
+  animals: []
+    # - id: P9999
+    #   reason: "Poor signal quality / no fiber placement confirmed"
+  # sessions: []
+    # - animal: P0001
+    #   date: "YYYY-MM-DD"
+    #   reason: "Fiber broke during session"
+
+# -----------------------------------------------------------------------------
+# NOTES
+# -----------------------------------------------------------------------------
+notes: >
+  <Any notes: signal quality observations, fiber placement details,
+  known issues with specific sessions, etc.>

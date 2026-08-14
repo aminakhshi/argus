@@ -1,0 +1,31 @@
+name: quality
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  rag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install focused test environment
+        run: python -m pip install -e ".[rag,api,dev]"
+      - name: Lint agentic RAG modules
+        run: make lint
+      - name: Run agentic RAG tests
+        run: make test-rag
+      - name: Run offline smoke evaluation
+        run: |
+          argus ingest README.md
+          argus ingest docs/architecture
+          argus ingest docs/guides/RAG_EVALUATION.md
+          argus eval evals/argus_smoke.jsonl --min-source-recall 0.9 \
+            --min-term-recall 0.6 --min-citation-rate 1.0

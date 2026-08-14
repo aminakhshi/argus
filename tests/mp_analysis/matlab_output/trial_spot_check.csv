@@ -1,0 +1,11 @@
+trial_number,well_id,error_flg,iti,react_time,response_time,init_time,win_stay_all,lose_switch_all,win_stay_nomult,lose_switch_nomult,sampled_both_wells
+2,R,1,NaN,169,2179,2593,NaN,NaN,NaN,NaN,NaN
+3,L,0,3759,571,1322,3247,NaN,1,NaN,1,0
+4,R,0,63440,585,1300,59663,0,NaN,NaN,NaN,1
+5,L,0,6038,749,1316,1774,0,NaN,0,NaN,0
+6,L,0,7220,408,1146,3380,1,NaN,1,NaN,0
+7,L,1,8168,593,1710,2878,1,NaN,1,NaN,0
+8,L,0,2853,196,2067,2239,NaN,0,NaN,0,0
+9,L,1,7318,491,2719,2913,1,NaN,1,NaN,0
+10,R,0,5285,163,1175,4625,NaN,1,NaN,1,0
+11,R,1,14357,182,1300,9712,1,NaN,1,NaN,0

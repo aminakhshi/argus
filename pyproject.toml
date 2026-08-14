@@ -1,0 +1,96 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "argus"
+version = "1.0.0"
+description = "Argus: an observable, evaluation-driven agentic RAG platform for scientific knowledge and multimodal data."
+requires-python = ">=3.10"
+keywords = ["rag", "agents", "retrieval", "llm", "scientific-computing"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+science = [
+    "duckdb",
+    "h5py",
+    "marimo",
+    "matplotlib",
+    "numpy>=2.0",
+    "pandas>=2.0,<3.0",
+    "pandera",
+    "pingouin",
+    "pyarrow",
+    "pyyaml",
+    "scipy>=1.11",
+    "seaborn",
+    "statsmodels",
+    "tables>=3.10",
+]
+rag = [
+    "openai>=1.68",
+    "pypdf>=5.0",
+]
+api = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+]
+viewer = [
+    "PyQt6>=6.5",
+    "av>=12.0",
+    "opencv-contrib-python>=4.8",
+]
+# DeepLabCut 3.0 (RC) currently pins numpy<2, which conflicts with the main
+# deps. Do not install this extra into the main env. Install it separately
+# only when pose extraction is actually needed (and revisit when DLC 3.0
+# stable adds NumPy 2 support).
+pose = [
+    "deeplabcut>=3.0.0rc1",
+    "tables>=3.9",
+]
+dev = [
+    "httpx>=0.27",
+    "mypy>=1.11",
+    "pytest",
+    "pytest-cov",
+    "pytest-qt",
+    "ruff>=0.7",
+]
+
+[project.scripts]
+argus = "argus.cli:main"
+session-viewer = "session_viewer.__main__:main"
+session-viewer-extract-pose = "session_viewer.pose.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: tests that exercise external services or large fixture sets",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.coverage.run]
+source = ["argus"]
+omit = ["src/argus/viz.py"]
+
+[tool.marimo]
+watcher_on_save = "autorun"

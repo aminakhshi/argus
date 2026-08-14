@@ -1,0 +1,37 @@
+{
+  "baseline_id": "B5",
+  "name": "matlab_crossval_reference",
+  "frozen_at": "2026-05-01T16:50:25.025760+00:00",
+  "source_catalog": "tests/mp_analysis/matlab_output/iti_mediated_effect_ls.csv",
+  "source_data_dir": "data/raw/clonidine_pilot",
+  "package_versions": {
+    "argus": "0.1.0",
+    "numpy": "2.3.5",
+    "pandas": "2.3.3",
+    "scipy": "1.16.3",
+    "matplotlib": "3.10.6",
+    "h5py": "3.15.1"
+  },
+  "git_commit": "bb19cd8bda7d91dedca68ebc5ef3572824e56084",
+  "git_dirty": true,
+  "key_statistics": {
+    "n_animals": 5,
+    "n_compared_diffs": 17,
+    "max_abs_diff": 6.106226635438361e-16,
+    "mean_abs_diff": 2.0245243390223442e-16,
+    "tolerance_in_existing_test": 1e-06,
+    "poly_order_used": 0,
+    "poly_order_in_catalog": 1,
+    "metric": "lose_switch",
+    "baseline_condition": "none",
+    "treatment_condition": "clon",
+    "matlab_csv_filename": "iti_mediated_effect_ls.csv"
+  },
+  "table_sha256": {
+    "python_output": "9f11940b0554a38247178e1f3e797906595cf9484603eb5e5a48ba25ce8231b1",
+    "matlab_reference": "62be1ee35dbd149e8fa7a310e6edb74ae093e3a1222c7c0fa2ab7359f6131171",
+    "comparison": "ea1add98b1bc677011422add0052e0aeb64497f1db5b688e9b473f5cd6e2fd7a"
+  },
+  "figure_sha256": null,
+  "seed": 0
+}

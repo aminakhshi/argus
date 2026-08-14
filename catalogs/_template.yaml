@@ -1,0 +1,231 @@
+# =============================================================================
+# EXPERIMENT CATALOG — TEMPLATE
+# =============================================================================
+#
+# Quick Start:
+#   NOTE: This template is for BEHAVIORAL experiments only.
+#         For photometry experiments, use: cp _photometry_template.yaml <your_experiment_id>.yaml
+#
+#   1. Copy this file:  cp _template.yaml <your_experiment_id>.yaml
+#   2. Fill in the fields below (replace every <PLACEHOLDER>)
+#   3. Put your CSV data files in:  data/raw/<your_experiment_id>/
+#   4. Create a notebook:  /notebook <your_experiment_id>
+#   5. Open it:  marimo edit notebooks/<your_experiment_id>_argus.py --watch
+#
+# This file describes ONE experiment: what was done, to whom, and how to
+# analyze it. A scientist who ran the experiment should be able to fill
+# this out in 15-30 minutes without knowing Python or the codebase.
+#
+# The system reads this file to understand the MEANING of the data.
+# Low-level details (CSV column names, timestamp formats, parsing logic)
+# live in the shared DATA_DICTIONARY.md and the loader code -- not here.
+#
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# ABOUT THIS EXPERIMENT
+# -----------------------------------------------------------------------------
+id: <experiment_id>                     # short, lowercase, underscored (e.g., clonidine_pilot)
+name: "<Experiment Name (Year)>"        # human-readable (e.g., "Clonidine Pilot Study (2024)")
+year: <YYYY>
+pi: "<Principal Investigator>"
+description: >
+  <One paragraph describing the experiment: what drug/manipulation, what dose,
+  what was measured, what is the hypothesis. This helps the AI understand the
+  context when generating analyses.>
+research_question: >
+  <The main question this experiment aims to answer. This is displayed at the
+  top of every notebook as the guiding question.>
+
+# Tags for cross-experiment queries
+intervention_type: <type>               # pharmacological | lesion | optogenetic | stress | inflammation | behavioral | genetic | devaluation | task_shift
+brain_region: null                      # null = systemic drug; otherwise: OFC | DLS | DMS | LhB | HPC | VLS | mOFC | lOFC
+species: rat
+sex: <sex>                              # male | female | mixed
+task: matching_pennies
+
+# -----------------------------------------------------------------------------
+# EXPERIMENTAL DESIGN
+#
+# Documentary only — these fields are NOT consumed by the build pipeline; they
+# help the AI reason about your statistics. Fill them in if you can; don't agonize.
+# -----------------------------------------------------------------------------
+design:
+  type: <design_type>                   # within_subject | between_subject | mixed
+  within_factor: <factor_name>          # what varies within the same animal (e.g., drug_treatment, session_phase)
+  between_factor: null                  # what varies between groups (null if within-subject only)
+
+# -----------------------------------------------------------------------------
+# ANIMALS AND GROUPS
+#
+# List every animal in the experiment. If there's a between-subject factor
+# (e.g., lesion vs sham), define multiple groups. If all animals get the
+# same treatment (within-subject only), use a single group called "all".
+# -----------------------------------------------------------------------------
+groups:
+
+  # ---- Within-subject (all animals in one group) ----
+  all:
+    description: "All animals"
+    animals: [P0001, P0002, P0003]
+
+  # ---- Between-subject (uncomment and modify) ----
+  # treatment:
+  #   description: "Treatment group (e.g., lesion, drug)"
+  #   animals: [P0001, P0002, P0003]
+  # control:
+  #   description: "Control group (e.g., sham, vehicle)"
+  #   animals: [P0004, P0005, P0006]
+
+# -----------------------------------------------------------------------------
+# CONDITIONS
+#
+# What do the different conditions mean in THIS experiment?
+# For each condition, list the session dates it applies to.
+# Sessions on dates not listed under any condition are excluded from analysis.
+# -----------------------------------------------------------------------------
+conditions:
+  what_varies: >
+    <Describe what changes between conditions (e.g., "Drug treatment
+    administered on each session day", "Pre- vs post-lesion sessions")>
+  values:
+    baseline:
+      description: "<Baseline / control condition description>"
+      dates:
+        - "YYYY-MM-DD"
+        - "YYYY-MM-DD"
+    treatment:
+      description: "<Treatment / experimental condition description>"
+      dates:
+        - "YYYY-MM-DD"
+        - "YYYY-MM-DD"
+    # Add more conditions as needed:
+    # washout:
+    #   description: "Post-treatment washout"
+    #   dates: ["YYYY-MM-DD"]
+
+# -----------------------------------------------------------------------------
+# INTERVENTION SCOPING (optional)
+#
+# By default ARGUS records an intervention for every animal on every non-baseline
+# condition. For a BETWEEN-SUBJECT design (only one group is treated) or a
+# once-before-test design (the drug isn't given every session), declare which
+# group(s) and/or condition(s) actually receive it, so the interventions table
+# doesn't claim control animals or pre-treatment days were dosed. Omit this block
+# for a standard within-subject drug design (e.g. drug-on-certain-days) — the
+# default behavior is correct there.
+# -----------------------------------------------------------------------------
+# intervention:
+#   groups: [<treated_group>]        # only these groups are treated (others = control/vehicle)
+#   conditions: [<treated_cond>]     # only these conditions receive it (omit = all non-baseline)
+
+# -----------------------------------------------------------------------------
+# SESSION TIMELINE (optional but recommended)
+#
+# Chronological layout so anyone reading this file can see the full
+# experimental sequence at a glance.
+# -----------------------------------------------------------------------------
+session_timeline:
+  - { date: "YYYY-MM-DD", label: "Day 1 description", condition: baseline }
+  - { date: "YYYY-MM-DD", label: "Day 2 description", condition: treatment }
+  # ... add one row per session day
+
+# -----------------------------------------------------------------------------
+# WHERE THE DATA LIVES
+# -----------------------------------------------------------------------------
+data:
+  path: "data/raw/<experiment_id>"      # raw path; resolves under ARGUS_DATA_ROOT (docs/guides/DATA_MANAGEMENT.md), not literally the repo
+  original_path: null                   # optional — original acquisition path, for provenance; leave null for behavioral
+  format: csv
+
+# -----------------------------------------------------------------------------
+# EXCLUSIONS
+#
+# Animals, sessions, or dates to drop and WHY. The "why" matters -- it
+# helps the AI decide whether an exclusion is still appropriate.
+# -----------------------------------------------------------------------------
+exclusions:
+  animals: []
+    # - id: P9999
+    #   reason: "Test/dummy animal, not a real subject"
+  # sessions: []
+    # - animal: P0001
+    #   date: "YYYY-MM-DD"
+    #   reason: "Equipment malfunction"
+  # dates: []
+    # - date: "YYYY-MM-DD"
+    #   reason: "Power outage, all data corrupt"
+
+# -----------------------------------------------------------------------------
+# SAME-DAY ACQUISITION POLICY (optional; ADR-026)
+#
+# When an animal has more than one recording on the same calendar date,
+# ARGUS treats them as separate sessions by default. If a same-day pair is
+# actually one logical session that was paused/resumed (e.g. hardware
+# reset), declare an explicit `merge` override here.
+#
+# Default: separate (per Aaron's 2026-05-11 ruling). Catalogs that don't
+# declare a `sessions:` block fall back to this default.
+# -----------------------------------------------------------------------------
+# sessions:
+#   same_day_default: separate         # or "merge"; defaults to "separate"
+#   same_day_overrides:
+#     - animal_id: P0001
+#       date: "YYYY-MM-DD"
+#       policy: merge                  # "merge" or "separate"
+#       reason: "Hardware reset; one logical session split across two CSVs"
+
+# -----------------------------------------------------------------------------
+# ANALYSIS PARAMETERS
+#
+# Sensible starting points for this experiment. These are read by the
+# analysis code -- never hardcode these values in notebooks.
+# -----------------------------------------------------------------------------
+analysis:
+  # Session and trial filtering
+  min_trials_per_session: 80            # sessions with fewer trials are dropped
+  max_trial_in_session: 180             # trial-binned plots use trials < this value
+  max_session_time_min: 45              # time-binned plots use elapsed time < this value
+
+  # Which WSLS variant to use
+  # Options: all, NoMultWellResp (exclude multi-well sampling trials), BasedOnOutOfTrialResp
+  wsls_variant: NoMultWellResp
+
+  # Entropy window (non-overlapping pattern entropy)
+  entropy_window: 4
+
+  # Binning for within-session time-course plots
+  trial_bin_size: 20                    # trials per bin
+  time_bin_seconds: 300                 # seconds per bin (300 = 5 min)
+
+  # ITI regression -- separate parameters for each metric because the
+  # distributions and appropriate bin sizes differ.
+  # Adjust bin parameters based on the ITI distribution of your data.
+  iti:
+    lose_switch:
+      bin_start_ms: 1
+      bin_step_ms: 700                  # smaller step = more bins = smoother curve
+      bin_end_ms: 50000
+      poly_order: 1                     # 0 = linear, 1 = linear, 2 = quadratic
+      min_trials_per_bin: 60
+      regression_max_time_ms: 11000     # only fit regression up to this ITI
+    win_stay:
+      bin_start_ms: 1
+      bin_step_ms: 1800
+      bin_end_ms: 50000
+      poly_order: 2
+      min_trials_per_bin: 30
+      regression_max_time_ms: 11000
+
+  # Session merging (for split sessions -- same animal, same day, 2 CSV files)
+  # Set to true if your data has split sessions that should be merged.
+  # merge_sessions: false
+
+# -----------------------------------------------------------------------------
+# NOTES
+#
+# Anything else someone analyzing this data should know.
+# -----------------------------------------------------------------------------
+notes: >
+  <Any notes about the experiment: quirks in the data, things to watch out
+  for, context from the original Matlab analysis, etc.>

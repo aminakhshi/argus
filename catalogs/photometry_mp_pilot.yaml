@@ -1,0 +1,143 @@
+# =============================================================================
+# PHOTOMETRY EXPERIMENT CATALOG — Matching Pennies Pilot
+# =============================================================================
+
+id: photometry_mp_pilot
+name: "Photometry Matching Pennies Pilot (2026)"
+year: 2026
+pi: "Aaron Gruber"
+description: >
+  Fiber photometry recording of calcium (GCaMP) and dopamine (rDA)
+  signals in ventral and dorsal striatum during matching pennies task.
+  Pilot data to validate the photometry analysis pipeline.
+research_question: >
+  How do dopamine signals in VS and DS differ between win and loss trials?
+intervention_type: photometry
+species: rat
+sex: male
+task: matching_pennies
+
+groups:
+  all:
+    description: "All animals"
+    animals: [P7763, P7761, P7757, P7760]
+
+conditions:
+  what_varies: "Hallway length"
+  # Condition is assigned per session from the `dates:` lists below (ADR-028:
+  # the date→condition map in argus.ingest.metadata._discover_sessions_from_files,
+  # line ~609 `condition: date_to_cond.get(date_str)`). `hallway_code` documents
+  # the folder-suffix semantics (_Medium / _Long) but is NOT read by any code —
+  # the `dates:` are what actually populate sessions.condition. (Verified: every
+  # acquisition date maps to exactly one hallway, no date mixes M and L.)
+  values:
+    medium:
+      description: "Medium hallway"
+      hallway_code: M
+      dates: ["2026-03-18", "2026-03-19", "2026-03-20"]
+    long:
+      description: "Long hallway"
+      hallway_code: L
+      dates: ["2026-03-21", "2026-03-27", "2026-03-28", "2026-03-29"]
+
+photometry:
+  system: doric_nc500
+  channels:
+    green:
+      indicator: GCaMP8m
+      measures: calcium
+      region: VS
+    red_VS:
+      indicator: rDA3m
+      measures: dopamine
+      region: VS
+    red_DS:
+      indicator: rDA3m
+      measures: dopamine
+      region: DS
+    control:
+      type: isosbestic
+      wavelength_nm: 425
+  sync:
+    digital_channel: DIO02
+    behavioral_event: tone_on_ts
+    gap_threshold_s: null
+
+data:
+  source_path: "data/raw/photometry_mp_pilot"  # canonical raw-data path (ADR-009)
+  # The legacy extracted `sessions_path: data/photometry_sessions` was retired
+  # (2026-06-22): ARGUS ingest builds the canonical session store straight from
+  # the raw .doric, and the session viewer now reads that store.
+
+analysis:
+  preprocessing:
+    method: isosbestic_dff
+    lowpass_cutoff_hz: 2.0
+    isosbestic_method: irls
+    normalization: dff
+  default_channel: green
+  default_event: tone_on_s
+  peth_window: [-5, 10]
+  baseline_window: [-5, -1]
+  waterfall_sort: trial_order
+
+  # --- Behavioral analysis defaults --------------------------------------------
+  # Photometry sessions ship behavioral CSVs too, and /analyze runs the behavioral
+  # suite ALWAYS (WSLS, response entropy, ITI regression, trial-binned metrics).
+  # These are the lab-standard values (identical to catalogs/clonidine_pilot.yaml).
+  # Without them, get_analysis_defaults returns no behavioral keys and the
+  # behavioral figures KeyError. Read by code via get_analysis_defaults — never
+  # hardcode these in a notebook cell.
+  min_trials_per_session: 80
+  max_trial_in_session: 180
+  max_session_time_min: 45
+  wsls_variant: NoMultWellResp
+  entropy_window: 4
+  trial_bin_size: 20
+  time_bin_seconds: 300
+  iti:
+    lose_switch:
+      bin_start_ms: 1
+      bin_step_ms: 2500
+      bin_end_ms: 60000
+      poly_order: 1
+      min_trials_per_bin: 20          # → ~6 usable cohort bins
+      regression_max_time_ms: 30000
+    win_stay:
+      bin_start_ms: 1
+      bin_step_ms: 2500
+      bin_end_ms: 60000
+      poly_order: 1
+      min_trials_per_bin: 20          # → ~8 usable cohort bins
+      regression_max_time_ms: 30000
+
+
+exclusions:
+  animals: []
+  # No enforced session-exclusion mechanism exists in the catalog (only
+  # exclusions.animals emits flags; exclusions.sessions/dates are inert). The
+  # one known unusable session — P7763_S003 (failed photometry alignment) — is
+  # documented in `notes:` below; its behavioral trials are retained and its
+  # photometry is dropped automatically by the analysis surface (ds.snippets
+  # refuses a status='failed' session).
+
+notes: >
+  Pilot data: 4 animals, 10 sessions (3 medium-hallway + 7 long-hallway).
+
+  Photometry reproducibility — NO raw .doric is tracked in git (every .doric is
+  gitignored via the ".doric" rule in .gitignore; the small fixtures that were
+  once committed have been intentionally un-tracked). Behavioral CSVs ship for
+  all 10 sessions, but the canonical session store / photometry signals rebuild
+  only on a machine that has the raw .doric locally (the lab data store, pointed
+  to by ARGUS_DATA_ROOT). So a plain `git clone` reproduces the BEHAVIORAL
+  analysis for all sessions but NO photometry; `build_dataset` warns for any
+  session whose .doric is absent.
+
+  Known data issue — P7763_S003 (2026-03-27, Long) FAILED clock alignment:
+  157 photometry TTL pulses vs 154 behavioral trials (>1 mismatch). Its
+  behavioral data is intact; only photometry event-locking is impossible. The
+  photometry analysis surface excludes it automatically (ds.snippets refuses a
+  status='failed' session), so build selections over alignment-OK sessions
+  (status in {approved, provisional}). Do NOT try to "recover" it by loosening
+  photometry.sync.gap_threshold_s — that injects a corrupt alignment that passes
+  the trial-count gate silently. Real recovery needs a robust trial-matcher.

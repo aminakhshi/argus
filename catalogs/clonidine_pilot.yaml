@@ -1,0 +1,198 @@
+# =============================================================================
+# EXPERIMENT CATALOG — Clonidine Pilot Study
+# =============================================================================
+#
+# This file describes ONE experiment: what was done, to whom, and how to
+# analyze it. A scientist who ran the experiment should be able to fill
+# this out in 15–30 minutes without knowing Python or the codebase.
+#
+# The system reads this file to understand the MEANING of the data.
+# Low-level details (CSV column names, timestamp formats, parsing logic)
+# live in the shared DATA_DICTIONARY.md and the loader code — not here.
+#
+# =============================================================================
+
+# ─────────────────────────────────────────────────────────────────────────────
+# ABOUT THIS EXPERIMENT
+# ─────────────────────────────────────────────────────────────────────────────
+id: clonidine_pilot
+name: "Clonidine Pilot Study (2024)"
+year: 2024
+pi: "Aaron Gruber"
+description: >
+  Pilot study testing the effect of clonidine (alpha-2 adrenergic agonist,
+  0.1 mg/kg) on matching pennies task performance. Clonidine reduces
+  norepinephrine release, which may affect reinforcement-driven strategy
+  (lose-switch, win-stay) and inter-trial interval dynamics. Within-subject
+  design: same 5 rats tested on clonidine and no-drug days over a 10-day
+  period (May 13–22, 2024).
+research_question: >
+  Does clonidine alter lose-switch probability and its dependence on
+  inter-trial interval?
+
+# Tags for cross-experiment queries
+# (e.g., "find all pharmacological experiments", "find all HPC studies")
+intervention_type: pharmacological    # pharmacological | lesion | optogenetic | stress | inflammation | behavioral | genetic | devaluation | task_shift
+brain_region: null                    # null = systemic drug; otherwise: OFC | DLS | DMS | LhB | HPC | VLS | mOFC | lOFC
+species: rat
+sex: male                             # male | female | mixed
+task: matching_pennies
+
+# ─────────────────────────────────────────────────────────────────────────────
+# EXPERIMENTAL DESIGN
+# ─────────────────────────────────────────────────────────────────────────────
+design:
+  type: within_subject                # within_subject | between_subject | mixed
+  within_factor: drug_treatment       # what varies within the same animal
+  between_factor: null                # what varies between groups of animals (null if none)
+
+# ─────────────────────────────────────────────────────────────────────────────
+# ANIMALS AND GROUPS
+#
+# List every animal in the experiment. If there's a between-subject factor
+# (e.g., lesion vs sham), define multiple groups. If all animals get the
+# same treatment (within-subject only), use a single group.
+# ─────────────────────────────────────────────────────────────────────────────
+groups:
+  all:
+    description: "All animals (no between-subject comparison)"
+    animals: [P3316, P3317, P3318, P3319, P3332]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CONDITIONS
+#
+# What do the different conditions mean in THIS experiment?
+#
+# In the Gruber Lab data, the "Drug" field is used across experiments to
+# mean many different things — actual drugs, hallway lengths, surgery
+# phases, etc. This section explains what it means HERE, so no one has
+# to guess.
+#
+# For each condition, list the session dates it applies to. Sessions on
+# dates not listed under any condition are excluded from analysis.
+# ─────────────────────────────────────────────────────────────────────────────
+conditions:
+  what_varies: >
+    Drug treatment administered on each session day.
+  values:
+    clon:
+      description: "Clonidine injection day (alpha-2 adrenergic agonist)"
+      dates: ["2024-05-16", "2024-05-19"]
+    none:
+      description: "No drug injection (baseline or post-injection washout)"
+      dates: ["2024-05-13", "2024-05-14", "2024-05-17", "2024-05-20"]
+  # Unlisted dates (2024-05-21, 2024-05-22 = remote monitoring) are excluded.
+
+# ─────────────────────────────────────────────────────────────────────────────
+# SESSION TIMELINE
+#
+# Optional but helpful: chronological layout so anyone reading this file
+# can see the full experimental sequence at a glance.
+# ─────────────────────────────────────────────────────────────────────────────
+session_timeline:
+  - { date: "2024-05-13", label: "Baseline day 1",           condition: none }
+  - { date: "2024-05-14", label: "Baseline day 2",           condition: none }
+  # 2024-05-15: no sessions
+  - { date: "2024-05-16", label: "Clonidine injection 1",    condition: clon }
+  - { date: "2024-05-17", label: "Post-injection washout 1", condition: none }
+  # 2024-05-18: no sessions
+  - { date: "2024-05-19", label: "Clonidine injection 2",    condition: clon }
+  - { date: "2024-05-20", label: "Post-injection washout 2", condition: none }
+  - { date: "2024-05-21", label: "Remote monitoring day 1",  condition: null, note: "excluded" }
+  - { date: "2024-05-22", label: "Remote monitoring day 2",  condition: null, note: "excluded" }
+
+# ─────────────────────────────────────────────────────────────────────────────
+# WHERE THE DATA LIVES
+# ─────────────────────────────────────────────────────────────────────────────
+data:
+  path: "data/raw/clonidine_pilot"    # canonical raw-data path (ADR-009)
+  original_path: "_2024_MP_Clonidine/Plot5rats/data"   # original location for reference
+  format: csv
+
+# ─────────────────────────────────────────────────────────────────────────────
+# EXCLUSIONS
+#
+# Animals, sessions, or dates to drop and WHY. The "why" matters — it
+# helps the AI decide whether an exclusion is still appropriate if the
+# scientist changes the analysis parameters.
+# ─────────────────────────────────────────────────────────────────────────────
+exclusions:
+  animals:
+    - id: P1111
+      reason: "Test/dummy animal in baseline folder; not a real subject (3 rows, malformed file)"
+  # sessions: []     # use for specific animal+date exclusions
+  # dates: []        # use to exclude entire dates across all animals
+
+# ─────────────────────────────────────────────────────────────────────────────
+# SAME-DAY ACQUISITION POLICY (ADR-026)
+# ─────────────────────────────────────────────────────────────────────────────
+# P3319 on 2024-05-16 has two acquisitions (15:40:14 + 15:53:56) — a hardware
+# reset during the session. Aaron's 2026-05-07 ruling: merge them into a
+# single logical session, not split (overruled ADR-016). Wall-clock-gap time
+# offset (Aaron, 2026-05-11): CSV B's t=0 = 822 s in session time.
+# Catalog-wide default `separate` (no merge unless explicitly declared) per
+# Aaron's 2026-05-11 ruling on the default direction.
+sessions:
+  same_day_default: separate
+  same_day_overrides:
+    - animal_id: P3319
+      date: 2024-05-16
+      policy: merge
+      reason: "Hardware reset between CSV A (121 trials, 15:40:14) and CSV B (146 trials, 15:53:56); one logical session split across two files"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# ANALYSIS PARAMETERS
+#
+# Sensible starting points for this experiment, taken from the original
+# Matlab analysis. These can be adjusted interactively in the notebook.
+#
+# NOTE from supervisor: ITI bin parameters "often have to be tuned based
+# on distribution of data." Start with these, then adjust.
+# ─────────────────────────────────────────────────────────────────────────────
+analysis:
+  # Session and trial filtering
+  min_trials_per_session: 80
+  max_trial_in_session: 180
+  max_session_time_min: 45
+
+  # Which WSLS variant to use
+  # Options: all, NoMultWellResp (exclude multi-well sampling trials), BasedOnOutOfTrialResp
+  wsls_variant: NoMultWellResp
+
+  # Entropy window (non-overlapping pattern entropy)
+  entropy_window: 4
+
+  # Binning for within-session time-course plots
+  trial_bin_size: 20
+  time_bin_seconds: 300
+
+  # ITI regression — separate parameters for each metric because the
+  # distributions and appropriate bin sizes differ
+  iti:
+    lose_switch:
+      bin_start_ms: 1
+      bin_step_ms: 700
+      bin_end_ms: 50000
+      poly_order: 1                   # linear fit
+      min_trials_per_bin: 60
+      regression_max_time_ms: 11000
+    win_stay:
+      bin_start_ms: 1
+      bin_step_ms: 1800
+      bin_end_ms: 50000
+      poly_order: 2                   # quadratic fit
+      min_trials_per_bin: 30          # lower than lose-switch (fewer win trials)
+      regression_max_time_ms: 11000
+
+# ─────────────────────────────────────────────────────────────────────────────
+# NOTES
+#
+# Anything else someone analyzing this data should know.
+# ─────────────────────────────────────────────────────────────────────────────
+notes: >
+  Small pilot: 5 rats, 8 session days (2 clonidine, 4 no-drug, 2 remote
+  monitoring excluded). The original Matlab script has leftover DSS group
+  labels in comments from a different experiment — ignore them. P3332 has
+  very few trials on injection days (11 and 14) — these get filtered out
+  by the 80-trial minimum. Folder "MP_clondine_injection_one" has a typo
+  in the original data ("clondine" instead of "clonidine").

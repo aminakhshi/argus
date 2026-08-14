@@ -1,0 +1,64 @@
+# Argus development environment.
+#
+# Recreate from scratch:
+#     conda env create -f environment.yml
+#     conda activate argus
+#     pytest tests/ -q          # should be all green
+#
+# Update in place:
+#     conda env update -f environment.yml --prune
+#
+# Note: this env does NOT include DeepLabCut. DLC 3.0 (RC) currently pins
+# numpy<2, which conflicts with the rest of ARGUS (numpy>=2). Pose extraction
+# is on-demand and rarely needed; install DLC manually in a separate env
+# when (and if) you reach that part of the workflow.
+
+name: argus
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  # Pinned to 3.11 for reproducibility. The codebase supports >=3.10.
+  - python=3.11
+
+  # Core numerics. Floors prevent fresh installs from accidentally
+  # downgrading to NumPy 1.x. Pandas is capped below 3.0 because pandas 3.x
+  # changes the default string dtype (object → StringDtype), which breaks
+  # CSV-loading code in mp_analysis and photometry_analysis.
+  - numpy>=2.0
+  - scipy>=1.11
+  - pandas>=2.0,<3.0
+  - pyarrow                   # Parquet engine for tests/regression_v035/ baselines
+  - python-duckdb             # ARGUS v0.35 canonical-table query engine (ADR-002)
+  - matplotlib
+  - seaborn
+  - h5py
+  - pytables>=3.10            # reads DLC pose .h5 files; >=3.10 supports numpy 2
+  - pyyaml
+  - pingouin
+  - statsmodels
+
+  # Notebooks
+  - marimo
+
+  # Validation
+  - pandera
+
+  # Session viewer — use conda-forge opencv (NOT pip's opencv-contrib-python)
+  # to avoid the bundled FFmpeg dylib clashing with `av`'s FFmpeg on macOS.
+  - pyqt6
+  - av
+  - opencv
+
+  # Dev / testing
+  - pytest
+  - pytest-cov
+  - pytest-qt
+  - jq                        # parsed by the .claude/ PreToolUse guard hooks;
+                              # without it those hooks fail open (skip), so the
+                              # boundary guard is silently disabled
+
+  # Install the project itself in editable mode.
+  - pip
+  - pip:
+    - -e ".[rag,api,science]"

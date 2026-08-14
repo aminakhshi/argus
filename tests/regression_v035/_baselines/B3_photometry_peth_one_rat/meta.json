@@ -1,0 +1,35 @@
+{
+  "baseline_id": "B3",
+  "name": "photometry_peth_one_rat",
+  "frozen_at": "2026-05-01T15:58:17.958809+00:00",
+  "source_catalog": "catalogs/photometry_mp_pilot.yaml",
+  "source_data_dir": "data/photometry_sessions",
+  "package_versions": {
+    "argus": "0.1.0",
+    "numpy": "2.3.5",
+    "pandas": "2.3.3",
+    "scipy": "1.16.3",
+    "matplotlib": "3.10.6",
+    "h5py": "3.15.1"
+  },
+  "git_commit": "afeae230dbc5ecdc6a39b767f973bc96cf68fa37",
+  "git_dirty": true,
+  "key_statistics": {
+    "n_trials": 249,
+    "n_sessions": 2,
+    "n_timepoints": 1500,
+    "event": "tone_on_s",
+    "channel": "green",
+    "preprocessing_method": "isosbestic_dff",
+    "peak_mean": 0.37886560444811,
+    "peak_time_s": 1.3800000000000001,
+    "baseline_window_mean_signal": 0.00014037864003038324,
+    "mean_peak_amplitude": 1.4466381729032154
+  },
+  "table_sha256": {
+    "peth": "455da1d2bff7b38b2841facb45a712d2e7daabc0fbd1a41d37bf8914f9498b51",
+    "epoch_summary": "cba5e74cc56ebb2452e2091701f1dd1a024af8f5e17097b9cea88ae03de02c8c"
+  },
+  "figure_sha256": "147a7f71785c8d2d96bd64c7e55f54e76f28b12017e9fde829ed746dc5f9dd07",
+  "seed": 0
+}

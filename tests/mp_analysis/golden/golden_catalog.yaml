@@ -1,0 +1,75 @@
+# Golden test catalog — minimal synthetic experiment for regression testing.
+#
+# Two animals (P1001, P1002), two conditions (treatment / control),
+# one session per animal per condition (4 sessions total, 80 trials after
+# E-trial removal).  All numeric parameters are set for the small dataset.
+
+id: golden_test
+name: "Golden Test Dataset"
+year: 2099
+pi: "Test"
+description: >
+  Synthetic experiment with known WSLS rates for regression testing.
+  Treatment: win-stay ≈ 0.60, lose-switch = 0.50.
+  Control:   win-stay = 0.40, lose-switch = 0.50.
+research_question: "Does treatment alter win-stay compared to control?"
+
+intervention_type: pharmacological
+brain_region: null
+species: rat
+sex: male
+task: matching_pennies
+
+design:
+  type: within_subject
+  within_factor: treatment
+  between_factor: null
+
+groups:
+  all:
+    description: "All test animals"
+    animals: [P1001, P1002]
+
+conditions:
+  what_varies: Drug condition
+  values:
+    treatment:
+      description: "Treatment day"
+      dates: ["2099-01-01"]
+    control:
+      description: "Control day (no drug)"
+      dates: ["2099-01-02"]
+
+data:
+  path: "tests/golden/data"
+  format: csv
+
+exclusions:
+  animals: []
+
+analysis:
+  # Low threshold so 20-trial sessions pass the filter
+  min_trials_per_session: 10
+  max_trial_in_session: 180
+  max_session_time_min: 45
+
+  wsls_variant: all
+  entropy_window: 4
+  trial_bin_size: 5
+  time_bin_seconds: 60
+
+  iti:
+    lose_switch:
+      bin_start_ms: 1
+      bin_step_ms: 1000
+      bin_end_ms: 20000
+      poly_order: 1
+      min_trials_per_bin: 5
+      regression_max_time_ms: 15000
+    win_stay:
+      bin_start_ms: 1
+      bin_step_ms: 1000
+      bin_end_ms: 20000
+      poly_order: 1
+      min_trials_per_bin: 5
+      regression_max_time_ms: 15000

@@ -1,0 +1,35 @@
+{
+  "baseline_id": "B2",
+  "name": "clonidine_trial_binned_wsls",
+  "frozen_at": "2026-05-13T19:12:29.961669+00:00",
+  "source_catalog": "catalogs/clonidine_pilot.yaml",
+  "source_data_dir": "data/raw/clonidine_pilot",
+  "package_versions": {
+    "argus": "0.1.0",
+    "numpy": "2.3.5",
+    "pandas": "2.3.3",
+    "scipy": "1.16.3",
+    "matplotlib": "3.10.6",
+    "h5py": "3.15.1"
+  },
+  "git_commit": "73ae729a2376ff7d92856ecc01bda34ad0b0b532",
+  "git_dirty": true,
+  "key_statistics": {
+    "n_trials": 4625,
+    "n_sessions": 27,
+    "n_animals": 5,
+    "n_bins": 9,
+    "bin_size": 20,
+    "max_trial_in_session_filter": 180,
+    "last_bin": 9,
+    "first_bin_mean_none": 0.5444993894993895,
+    "first_bin_mean_clon": 0.4666666666666667,
+    "last_bin_mean_none": 0.5760499222999222,
+    "last_bin_mean_clon": 0.7023809523809522
+  },
+  "table_sha256": {
+    "binned_win_stay": "bf6a138bd3cbb7947edf5e1d9ff7df67f4c28fce670e7016c9a47822325f5598"
+  },
+  "figure_sha256": null,
+  "seed": 0
+}

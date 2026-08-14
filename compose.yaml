@@ -1,0 +1,18 @@
+services:
+  argus:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      ARGUS_API_KEY: ${ARGUS_API_KEY:-}
+      ARGUS_MODEL_PROVIDER: ${ARGUS_MODEL_PROVIDER:-local}
+      ARGUS_EMBEDDING_PROVIDER: ${ARGUS_EMBEDDING_PROVIDER:-local}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    volumes:
+      - argus-state:/state
+      - ./docs:/knowledge/docs:ro
+      - ./context:/knowledge/context:ro
+    restart: unless-stopped
+
+volumes:
+  argus-state:

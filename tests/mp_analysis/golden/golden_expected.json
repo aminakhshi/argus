@@ -1,0 +1,34 @@
+{
+  "n_animals": 2,
+  "n_sessions": 4,
+  "n_trials_total": 80,
+  "conditions": [
+    "control",
+    "treatment"
+  ],
+  "per_condition": {
+    "control": {
+      "n_sessions": 2,
+      "n_trials": 40,
+      "win_stay_mean": 0.4,
+      "lose_switch_mean": 0.5,
+      "session_performance_mean": 0.8,
+      "session_prob_win_stay_mean": 0.375,
+      "session_prob_lose_switch_mean": 0.5,
+      "session_prob_r_mean": 0.684211,
+      "session_num_trials_mean": 20.0
+    },
+    "treatment": {
+      "n_sessions": 2,
+      "n_trials": 40,
+      "win_stay_mean": 0.666667,
+      "lose_switch_mean": 0.5,
+      "session_performance_mean": 0.75,
+      "session_prob_win_stay_mean": 0.666667,
+      "session_prob_lose_switch_mean": 0.4,
+      "session_prob_r_mean": 0.315789,
+      "session_num_trials_mean": 20.0
+    }
+  },
+  "_note": "Values are computed by the mp_analysis pipeline from the deterministic trial sequences defined in make_golden.py.  They serve as frozen reference values for regression tests.  Re-run make_golden.py only when intentionally changing the golden sequences or pipeline logic."
+}

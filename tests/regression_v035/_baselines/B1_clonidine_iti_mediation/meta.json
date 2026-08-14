@@ -1,0 +1,46 @@
+{
+  "baseline_id": "B1",
+  "name": "clonidine_iti_mediation",
+  "frozen_at": "2026-05-01T14:29:26.363648+00:00",
+  "source_catalog": "catalogs/clonidine_pilot.yaml",
+  "source_data_dir": "data/raw/clonidine_pilot",
+  "package_versions": {
+    "argus": "0.1.0",
+    "numpy": "2.3.5",
+    "pandas": "2.3.3",
+    "scipy": "1.16.3",
+    "matplotlib": "3.10.6",
+    "h5py": "3.15.1"
+  },
+  "git_commit": "1bfdb783880e41bd820ae8287721fa020624e5db",
+  "git_dirty": true,
+  "key_statistics": {
+    "n_trials": 9826,
+    "n_sessions": 38,
+    "n_animals": 5,
+    "auc_ttest_t": NaN,
+    "auc_ttest_p": NaN,
+    "auc_mean_pct_change": 22.914734069022984,
+    "mediation_observed_t": 1.4738713134317638,
+    "mediation_observed_p": 0.23695014644276224,
+    "mediation_direct_effect_t": 1.677123447161377,
+    "mediation_direct_effect_p": 0.19211142367137204,
+    "condition_none_slope": -0.335656200204061,
+    "condition_none_intercept": 0.8976333238308664,
+    "condition_none_r2": 0.8528688180604209,
+    "condition_none_n_bins": 13,
+    "condition_clon_slope": 0.05023715008923416,
+    "condition_clon_intercept": 0.7418344982380314,
+    "condition_clon_r2": 0.04632255991070289,
+    "condition_clon_n_bins": 7
+  },
+  "table_sha256": {
+    "subject_auc": "22a69afbafe51eb7d6eb4c5b972726458b8bdb9d7bc3ac5f6867d016a6c3b127",
+    "pct_change": "7e73970574ffef8199a42b86342b0ade3a29da1c32e95c0b9f6e90964f9d5347",
+    "mediation_subject_data": "89fe6199ff86d7042ed4ed89276d3b64b6a405545cdded24c9e7d022c2f0ae5c",
+    "condition_iti_binned": "5f18aca54b1ede3b4493561a0bb232c3984a566af244b8ca389281a32c4a088e",
+    "condition_iti_regression": "c2f211b3d7f557055a97983c2259423d8afd913541401a4a0885ef1e15f3c185"
+  },
+  "figure_sha256": null,
+  "seed": 0
+}

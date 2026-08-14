@@ -1,0 +1,79 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment — machine-specific config (e.g. ARGUS_DATA_ROOT). The committed
+# .env.example is the template; copy it to .env and set values for this machine.
+.env
+.argus/
+
+# ── ARGUS data layer ─────────────────────────────────────────────────────
+# Policy (see docs/guides/DATA_MANAGEMENT.md):
+#  * Derived state is REBUILT by `python scripts/build_dataset.py`; never
+#    committed (DATA_ARCHITECTURE_v0.35 principle #9: views are disposable).
+#  * Raw experimental records never belong in this source repository. Keep them
+#    in an approved data store and register their paths and hashes at runtime.
+#  * Small, synthetic test fixtures belong under tests/fixtures, where their
+#    provenance and redistribution terms can be reviewed explicitly.
+
+# Derived layer — rebuilt by build_dataset; never committed.
+data/tables/
+data/views/
+data/session_store/
+data/results/
+data/artifacts/
+data/draft_artifacts/
+data/dataset_manifest.json
+
+# Raw experimental inputs — local or managed-storage only.
+data/raw/
+
+# Heavy raw acquisition — ignored by default.
+*.doric
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.mat
+# Raw acquisition .h5 (pose, ephys, …) under data/raw/ — keep heavy raw out of git.
+# Scoped to data/raw/ (the legacy data/photometry_sessions/*.h5 store was retired
+# 2026-06-22; ARGUS ingest builds the canonical session store from the raw .doric).
+data/raw/**/*.h5
+
+# Session-viewer assets (video, labeled video, pose, arena), kept OUT of the
+# analysis raw tree (data/raw/) so analysis inputs + raw_files provenance stay
+# clean. Not read by build_dataset; consumed only by the session_viewer app.
+data/session_viewer/
+
+# Script output
+scripts/output/
+
+# Build artifacts
+*.egg-info/
+
+# Notebooks output
+*.ipynb_checkpoints/
+
+# Testing
+.coverage
+htmlcov/
+.pytest_cache/
+
+__marimo__/
+
+.agents
+AGENTS.md
+
+data/**/.DS_Store

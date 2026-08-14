@@ -1,0 +1,263 @@
+# =============================================================================
+# EXPERIMENT CATALOG — LPS Neuroinflammation Model (2017)
+# =============================================================================
+#
+# This file describes ONE experiment: what was done, to whom, and how to
+# analyze it. The system reads it to understand the MEANING of the data.
+# Low-level details (CSV column names, timestamp formats, parsing logic)
+# live in the shared DATA_DICTIONARY.md and the loader code — not here.
+#
+# Authored via /onboard. Group assignments, the 140-trial threshold, and the
+# "analyze the post-drug day only" scope were recovered from the original
+# MATLAB analysis script (projName 'LPS_grp1', analName 'LPS_gp1').
+# =============================================================================
+
+# ─────────────────────────────────────────────────────────────────────────────
+# ABOUT THIS EXPERIMENT
+# ─────────────────────────────────────────────────────────────────────────────
+id: lps_model
+name: "LPS Neuroinflammation Model (2017)"
+year: 2017
+pi: "Aaron Gruber"
+description: >
+  Systemic LPS (lipopolysaccharide) neuroinflammation model tested on the
+  matching pennies task. 18 rats (P3912–P3929) were trained on matching pennies
+  with maze-stage shaping over Sept 5–16, 2017, then split into two
+  between-subject groups — LPS (n=9) vs vehicle/saline control (n=9) — and given
+  an injection prior to a single post-drug test session on Sept 20, 2017. The
+  primary comparison is LPS vs control behavior on the post-drug test day.
+  (LPS dose and route of administration were not recorded in the source files —
+  see notes; please confirm.)
+research_question: >
+  Does systemic LPS-induced neuroinflammation alter matching-pennies choice
+  behavior (win-stay / lose-switch, performance, response entropy) relative to
+  vehicle-treated controls?
+
+# Tags for cross-experiment queries
+intervention_type: inflammation       # pharmacological | lesion | optogenetic | stress | inflammation | behavioral | genetic | devaluation | task_shift
+brain_region: null                    # null = systemic (LPS is administered systemically)
+species: rat
+sex: male                             # UNCONFIRMED — not recorded in source data or analysis script; please verify
+task: matching_pennies
+
+# ─────────────────────────────────────────────────────────────────────────────
+# EXPERIMENTAL DESIGN
+# ─────────────────────────────────────────────────────────────────────────────
+design:
+  type: between_subject               # between_subject | within_subject | mixed
+  within_factor: null                 # no within-subject manipulation (single post-drug test)
+  between_factor: treatment_group     # LPS vs control
+
+# ─────────────────────────────────────────────────────────────────────────────
+# ANIMALS AND GROUPS
+#
+# Between-subject design: two groups of 9. Membership recovered verbatim from
+# the original MATLAB analysis (ses.setGroupLabels(...)).
+# ─────────────────────────────────────────────────────────────────────────────
+groups:
+  LPS:
+    description: "LPS (lipopolysaccharide) injection — systemic neuroinflammation"
+    animals: [P3912, P3913, P3914, P3916, P3920, P3921, P3924, P3925, P3929]
+  control:
+    description: "Vehicle / saline control injection"
+    animals: [P3915, P3917, P3918, P3919, P3922, P3923, P3926, P3927, P3928]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CONDITIONS
+#
+# What the session dates mean. Training (Sept 5–16) is matching-pennies +
+# maze-stage shaping, identical for both groups and given BEFORE injection.
+# The post-LPS test (Sept 20) is the analyzed session — the original MATLAB
+# analysis loaded only the Testing_postdrug_Sept20 data. The LPS-vs-control
+# comparison lives on that day (between groups). Training is retained as a
+# labeled condition so the learning phase is available for novel questions.
+# ─────────────────────────────────────────────────────────────────────────────
+conditions:
+  what_varies: >
+    Experimental phase, keyed by session date. The drug effect is isolated by
+    the between-group comparison (LPS vs control) on the post-LPS test day;
+    training behavior is confounded by ongoing learning and maze shaping.
+  values:
+    training:
+      description: "Pre-injection matching-pennies training / maze shaping (both groups, identical protocol)"
+      dates:
+        - "2017-09-05"
+        - "2017-09-06"
+        - "2017-09-07"
+        - "2017-09-08"
+        - "2017-09-11"
+        - "2017-09-12"
+        - "2017-09-13"
+        - "2017-09-14"
+        - "2017-09-15"
+        - "2017-09-16"
+    post_lps:
+      description: "Post-injection test day — the analyzed LPS vs control comparison"
+      dates:
+        - "2017-09-20"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# INTERVENTION SCOPING (optional)
+#
+# Which group(s) and condition(s) ACTUALLY receive the intervention. Without
+# this, ARGUS records an "inflammation" intervention for every animal on every
+# non-baseline session — i.e. control animals (who got saline) and pre-injection
+# training days, which is wrong. Here LPS went only to the LPS group, once,
+# before the post-drug test, so the intervention is scoped to that.
+# (The behavioral analysis compares by group_id + condition and ignores the
+# interventions table; this just keeps that metadata honest for cross-experiment
+# queries like "find all inflammation sessions".)
+# ─────────────────────────────────────────────────────────────────────────────
+intervention:
+  groups: [LPS]              # only the LPS group is treated (control = vehicle/saline)
+  conditions: [post_lps]     # injection precedes the post-drug test; training is pre-injection
+
+# ─────────────────────────────────────────────────────────────────────────────
+# SESSION TIMELINE
+# ─────────────────────────────────────────────────────────────────────────────
+session_timeline:
+  - { date: "2017-09-05", label: "Training day 1 (mode 0, no hallway)",  condition: training }
+  - { date: "2017-09-06", label: "Training day 2 (mode 0/2)",            condition: training }
+  - { date: "2017-09-07", label: "Training day 3 (mode 0/2, hallway)",   condition: training }
+  - { date: "2017-09-08", label: "Training day 4 (mode 0/2, hallway)",   condition: training }
+  # 2017-09-09, 2017-09-10: weekend, no sessions
+  - { date: "2017-09-11", label: "Training day 5",                       condition: training }
+  - { date: "2017-09-12", label: "Training day 6",                       condition: training }
+  - { date: "2017-09-13", label: "Training day 7",                       condition: training }
+  - { date: "2017-09-14", label: "Training day 8",                       condition: training }
+  - { date: "2017-09-15", label: "Training day 9 (cohort tapering)",     condition: training }
+  - { date: "2017-09-16", label: "Training day 10 (final shaping)",      condition: training }
+  # 2017-09-17 .. 2017-09-19: no behavioral sessions (injection window)
+  - { date: "2017-09-20", label: "Post-drug test (LPS vs control)",      condition: post_lps }
+
+# ─────────────────────────────────────────────────────────────────────────────
+# WHERE THE DATA LIVES
+# ─────────────────────────────────────────────────────────────────────────────
+data:
+  path: "data/raw/lps_model"            # canonical raw-data path (ADR-009)
+  original_path: "_2017_LPSmodel_chelsea"   # original Desktop folder, for provenance
+  format: csv
+
+# ─────────────────────────────────────────────────────────────────────────────
+# EXCLUSIONS
+#
+# No whole-animal or whole-date exclusions. Four degenerate TRAINING-day
+# recordings are auto-rejected by the ingest (empty / missing required columns /
+# non-monotonic clock) and produce no canonical trials — they are documented in
+# NOTES below rather than here, because a date-keyed session exclusion for
+# P3927 on 2017-09-16 would also drop that day's valid retry.
+# ─────────────────────────────────────────────────────────────────────────────
+exclusions:
+  animals: []
+
+# ─────────────────────────────────────────────────────────────────────────────
+# SAME-DAY ACQUISITION POLICY (ADR-026)
+#
+# Two animals have two same-day recordings, both on training days; the default
+# `separate` policy is correct for both (neither is a paused/resumed session):
+#   - P3922 on 2017-09-13: two starts ~17 s apart (accidental double-start);
+#     the short one is filtered by min_trials.
+#   - P3927 on 2017-09-16: first recording (09:29:13) is empty → auto-rejected
+#     by ingest; the 09:34:42 retry is the real session.
+# No merge override is declared.
+# ─────────────────────────────────────────────────────────────────────────────
+sessions:
+  same_day_default: separate
+
+# ─────────────────────────────────────────────────────────────────────────────
+# ANALYSIS PARAMETERS
+#
+# min_trials_per_session = 140 reproduces the original MATLAB analysis
+# (minNumTr = 140). On the post-drug test day this drops only P3920 (LPS,
+# 114 trials), leaving LPS 8/9 and control 9/9. Other parameters are the
+# lab-standard defaults; 45-min sessions match the training-log "45 min session".
+# ─────────────────────────────────────────────────────────────────────────────
+analysis:
+  # Session and trial filtering
+  min_trials_per_session: 140
+  max_trial_in_session: 180
+  max_session_time_min: 45
+
+  # Which WSLS variant to use
+  # Options: all, NoMultWellResp (exclude multi-well sampling trials), BasedOnOutOfTrialResp
+  wsls_variant: NoMultWellResp
+
+  # Entropy window (non-overlapping pattern entropy)
+  entropy_window: 4
+
+  # Binning for within-session time-course plots
+  trial_bin_size: 20
+  time_bin_seconds: 300
+
+  # ITI regression — separate parameters for each metric because the
+  # distributions and appropriate bin sizes differ. These match the ORIGINAL
+  # 2017 MATLAB analysis (AnalysisNotes page 3): lose-shift used delta_t=800,
+  # nSamples threshold=30, polynomial order 1; win-stay used delta_t=2000,
+  # threshold=50, order 2. Kept here so the ITI figures reproduce the original.
+  iti:
+    lose_switch:
+      bin_start_ms: 1
+      bin_step_ms: 800              # MATLAB "delta t: 800"
+      bin_end_ms: 50000
+      poly_order: 1                 # MATLAB "Polynomial Order: 1"
+      min_trials_per_bin: 30        # MATLAB "nSamples Threshold: 30"
+      regression_max_time_ms: 11000
+    win_stay:
+      bin_start_ms: 1
+      bin_step_ms: 2000             # MATLAB "delta t: 2000"
+      bin_end_ms: 50000
+      poly_order: 2                 # MATLAB "Polynomial Order: 2"
+      min_trials_per_bin: 50        # MATLAB "nSamples Threshold: 50"
+      regression_max_time_ms: 11000
+
+# ─────────────────────────────────────────────────────────────────────────────
+# NOTES
+# ─────────────────────────────────────────────────────────────────────────────
+notes: >
+  Recovered from the original MATLAB analysis (projName 'LPS_grp1'). That
+  analysis loaded ONLY the Testing_postdrug_Sept20 sessions, applied
+  minNumTr = 140, removed no-response trials (early-go / no-go, i.e. empty
+  Well_id), and discarded sessions where the rewarded-well parameter was 'E'
+  (every-trial reward — lose-switch is undefined). The no-response and 'E'-mode
+  filters are applied downstream at analysis time (flag policy / WSLS variant),
+  not in this catalog.
+
+  Four TRAINING-day recordings are degenerate and are auto-rejected by the
+  ingest (no canonical trials built; a warning is emitted for each):
+    - P3912 2017-09-05 (11:43:34): non-monotonic session clock (clock drops
+      1702.0s → -1772.5s at trial 24/48 — two segments saved in one file).
+    - P3927 2017-09-05 (14:17:12): missing required columns (well_id, well_on_ts)
+      — aborted recording.
+    - P3915 2017-09-15 (12:35:50): empty (0 trials).
+    - P3927 2017-09-16 (09:29:13): empty (0 trials); the 09:34:42 retry is valid.
+
+  UNCONFIRMED, not present in any source file — please verify: (1) animal sex
+  (set to male as a placeholder); (2) LPS dose and route of administration.
+  Original analysis path referenced in the MATLAB:
+  /Users/aarongruber/Dropbox/Code/dataStructDev_archive/2017_6_1_FromPC_ProbForkedFromMac.
+
+  CROSS-VALIDATION STATUS (vs the original MATLAB, post-drug day, 2026-06):
+  the per-rat session metrics reproduce MATLAB EXACTLY — PercentCorrectChoice,
+  RespEntropy, ProbR, ProbWinStay, ProbLoseSwitch, NumTrials, NumRewards,
+  ProbNoResp, ReactTime, ResponseTime, InterTrialInterval (and the trial-binned
+  / time-binned overviews built from them). The ITI params here are the original
+  MATLAB values (lose 800/30, win 2000/50), so the histograms/CDFs/bin counts
+  reproduce; exact regression coefficients still differ slightly (Matlab fitnlm
+  vs the leaf's polyfit) — a fit-procedure difference, not an error.
+
+  LICKS + PRE-TRIAL POKES are now BAKED trial features (2026-06-17), folded into
+  the trials view from entity_features — computed at ingest by the validated leaf
+  (mp_analysis.io._derived._compute_lick_metrics / _compute_poke_metrics) over the
+  raw L/R_lick_ts, L/R_reward_ts and odor_port_all_on_ts arrays, aligned by
+  trial_id. Every AnalysisNotes panel is now reproducible:
+    - licks_total / licks_before_reward: cross-validated against MATLAB. The baked
+      licks_before_reward is the RAW per-trial count (no-reward → 0); the notebook
+      lick cell applies Matlab's global mean+4*std cap at aggregation to reproduce
+      the figure (per-rat ≈ MATLAB; total ≈1% on the mean).
+    - num_pre_trial_pokes / total_pokes: reproduce the MATLAB metric faithfully,
+      but are DEBOUNCE-DOMINATED — ~94.5% of "pre-trial pokes" are <30 ms double-
+      detections of the same physical poke; only ~5% of trials have a genuine extra
+      poke. MATLAB's own panel reflects the same artifact (~1.0-1.15), so ARGUS
+      matches it. Shown for figure parity; interpret as a weak readout.
+  Time-in-well (lick/well cell, 3rd panel) is still events-derived — no MATLAB
+  ground truth was exported for it, so it is descriptive only.

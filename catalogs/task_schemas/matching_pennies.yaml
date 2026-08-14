@@ -1,0 +1,81 @@
+task_id: matching_pennies
+trial_interval_type: trial
+block_interval_type: block
+
+# One row per event role.
+# cardinality_per_trial: exactly_one | zero_or_one | many
+# missing_policy:        error | null | warn
+#   error  — raise SchemaValidationError if the role is absent on any trial
+#   null   — leave the anchor column NULL in the trials view
+#   warn   — log a warning and leave NULL
+# reduction (many only): first | last | count | first_after_anchor
+# anchor_name: name exposed as a time column in the trials view (null = not anchored)
+
+events:
+  nose_poke:
+    event_type: nose_poke
+    cardinality_per_trial: exactly_one
+    missing_policy: error
+    anchor_name: nose_poke_time_s
+
+  cue:
+    event_type: cue
+    cardinality_per_trial: exactly_one
+    missing_policy: error
+    anchor_name: cue_time_s
+
+  response:
+    event_type: response
+    cardinality_per_trial: zero_or_one
+    missing_policy: "null"
+    anchor_name: response_time_s
+
+  reward:
+    event_type: reward
+    cardinality_per_trial: zero_or_one
+    missing_policy: "null"
+    anchor_name: reward_time_s
+
+  lick:
+    event_type: lick
+    cardinality_per_trial: many
+    reduction: first_after_anchor
+    missing_policy: "null"
+    anchor_name: first_lick_time_s
+
+  # ADR-029: well-exit events feed `sampled_both_wells` (multi-well detection
+  # for the NoMultWellResp WSLS variant). Not surfaced as a time anchor on
+  # the trials view — consumed by `_compute_sampled_both_wells` to produce a
+  # per-trial scalar. `label` is "L" or "R".
+  well_off:
+    event_type: well_off
+    cardinality_per_trial: many
+    missing_policy: "null"
+    anchor_name: null
+
+  # ITI anchor on loss trials. Present iff the trial was unrewarded — fires
+  # when the house light signals the end of an unreinforced trial. Combined
+  # with reward timestamps in the trials view's derived `reinforcement_ts`,
+  # which is the latest of {house_light_on, L_reward, R_reward} per trial
+  # and is the previous-trial-end anchor for `iti_s` (Pass 4).
+  house_light_on:
+    event_type: house_light_on
+    cardinality_per_trial: zero_or_one
+    missing_policy: "null"
+    anchor_name: house_light_on_time_s
+
+  # Odor port off — fires on every trial when the rat removes its nose.
+  odor_port_off:
+    event_type: odor_port_off
+    cardinality_per_trial: exactly_one
+    missing_policy: error
+    anchor_name: odor_port_off_time_s
+
+  # Tone off — fires multiple times per trial (firmware emits an on/off pair
+  # per cue tick). Parsed as a space-separated multi-value column; one event
+  # row per timestamp. Not anchored to the trials view.
+  tone_off:
+    event_type: tone_off
+    cardinality_per_trial: many
+    missing_policy: "null"
+    anchor_name: null
