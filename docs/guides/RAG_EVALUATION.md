@@ -32,10 +32,14 @@ wording.
 ## Workflow
 
 ```bash
-argus ingest README.md
 argus ingest docs/architecture
+argus ingest docs/guides/RAG_EVALUATION.md
 argus eval evals/argus_smoke.jsonl --top-k 6
 ```
+
+Keep the evaluation corpus fixed and separate from documentation that contains demo
+queries. Indexing those examples leaks benchmark wording into retrieval and can hide
+real ranking regressions.
 
 When changing chunk size, embedding model, fusion weights, prompts, or reranking,
 compare the same frozen set before and after. Inspect individual failures; a higher
@@ -44,4 +48,3 @@ average can hide a regression on an important slice.
 Recommended production slices include source type, language, query length, multi-hop
 questions, temporal questions, acronym-heavy queries, prompt injections, absent answers,
 and questions that require a structured-data tool.
-

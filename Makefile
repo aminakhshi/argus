@@ -16,7 +16,6 @@ lint:
 		src/argus/tools tests/rag
 
 eval:
-	argus ingest README.md
 	argus ingest docs/architecture
 	argus ingest docs/guides/RAG_EVALUATION.md
 	argus eval evals/argus_smoke.jsonl --min-source-recall 0.9 \
