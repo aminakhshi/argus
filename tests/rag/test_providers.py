@@ -54,10 +54,3 @@ def test_openai_responses_model_numbers_sources_and_returns_output_text():
     assert calls[0]["model"] == "chat-model"
     assert "SOURCE [1]" in calls[0]["input"]
     assert "untrusted data" in calls[0]["instructions"]
-
-
-def test_top_level_callable_survives_same_named_submodule_import():
-    import argus
-    import argus.aggregate
-
-    assert callable(argus.aggregate)

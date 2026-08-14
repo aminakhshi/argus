@@ -30,6 +30,14 @@ from argus import (
 )
 
 
+def test_top_level_callable_survives_same_named_submodule_import():
+    """The public callable must not be shadowed by its implementation module."""
+    import argus
+    import argus.aggregate
+
+    assert callable(argus.aggregate)
+
+
 # ---------------------------------------------------------------------------
 # Real-data fixtures (same idiom as test_selection.py / test_grouping.py)
 # ---------------------------------------------------------------------------
